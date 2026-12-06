@@ -1,26 +1,22 @@
 
-import nodemailer from "nodemailer";
+import { Resend } from "resend";
 
-const transporter = nodemailer.createTransport({
-  host: process.env.SMTP_HOST,
-  port: Number(process.env.SMTP_PORT || 465),
-  secure: String(process.env.SMTP_SECURE) === "true",
+const resend = new Resend(process.env.RESEND_API_KEY);
 
-  auth: {
-    user: process.env.SMTP_USER,
-    pass: process.env.SMTP_PASS
+export const sendPasswordResetEmail = async ({ email, otp }) => {
+  if (!process.env.RESEND_API_KEY) {
+    throw new Error("RESEND_API_KEY is missing in environment variables");
   }
-});
 
-export const sendPasswordResetEmail = async ({
-  email,
-  otp
-}) => {
-  const info = await transporter.sendMail({
-    from: process.env.MAIL_FROM || process.env.SMTP_USER,
+  const fromEmail = process.env.MAIL_FROM;
 
-    to: email,
+  if (!fromEmail) {
+    throw new Error("MAIL_FROM is missing in environment variables");
+  }
 
+  const { data, error } = await resend.emails.send({
+    from: fromEmail,
+    to: [email],
     subject: "EventHub - Password Reset OTP",
 
     html: `
@@ -32,7 +28,6 @@ export const sendPasswordResetEmail = async ({
         border:1px solid #eee;
         border-radius:15px;
       ">
-
         <h1 style="color:#7042c7;text-align:center">
           EventHub
         </h1>
@@ -58,13 +53,9 @@ export const sendPasswordResetEmail = async ({
           ${otp}
         </div>
 
-        <p>
-          This OTP is valid for <b>5 minutes</b>.
-        </p>
+        <p>This OTP is valid for <b>5 minutes</b>.</p>
 
-        <p>
-          Do not share this OTP with anyone.
-        </p>
+        <p>Do not share this OTP with anyone.</p>
 
         <p>
           If you did not request a password reset,
@@ -77,10 +68,14 @@ export const sendPasswordResetEmail = async ({
           Regards,<br/>
           EventHub Security Team
         </p>
-
       </div>
     `
   });
 
-  return info;
+  if (error) {
+    console.error("Resend password reset email error:", error);
+    throw new Error("Failed to send password reset email");
+  }
+
+  return data;
 };
