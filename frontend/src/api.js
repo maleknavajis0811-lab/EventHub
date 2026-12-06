@@ -2,7 +2,7 @@
 import axios from "axios";
 
 const API = axios.create({
-  baseURL: "http://localhost:5000/api",
+  baseURL: "https://eventhub-1-yq5s.onrender.com/api",
   headers: {
     "Content-Type": "application/json"
   }
@@ -25,7 +25,6 @@ API.interceptors.request.use(
 // Handle authentication errors
 API.interceptors.response.use(
   (response) => response,
-
   (error) => {
     if (error.response?.status === 401) {
       console.error(
