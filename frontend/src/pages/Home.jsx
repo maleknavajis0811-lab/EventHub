@@ -29,22 +29,32 @@ import { getEventImage } from "../utils/imageStorage";
 const getEventImageUrl = (image) => {
   if (!image || typeof image !== "string") return "";
 
+  const backendURL = "https://eventhub-1-yq5s.onrender.com";
+
+  // Keep data and blob images unchanged
   if (
-    image.startsWith("http://") ||
-    image.startsWith("https://") ||
     image.startsWith("data:") ||
     image.startsWith("blob:")
   ) {
     return image;
   }
 
+  // Replace old localhost URLs with Render backend URL
+  if (image.startsWith("http://localhost:5000")) {
+    return image.replace("http://localhost:5000", backendURL);
+  }
+
+  if (image.startsWith("https://") || image.startsWith("http://")) {
+    return image;
+  }
+
   const cleanImage = image.replace(/^\/+/, "");
 
   if (cleanImage.startsWith("uploads/")) {
-    return `http://localhost:5000/${cleanImage}`;
+    return `${backendURL}/${cleanImage}`;
   }
 
-  return `http://localhost:5000/uploads/${cleanImage}`;
+  return `${backendURL}/uploads/${cleanImage}`;
 };
 
 // =====================================
@@ -279,9 +289,7 @@ function Home() {
       {/* HERO SECTION */}
 
       <section className="home-hero">
-
         <div className="hero-content">
-
           <span className="welcome-label">
             WELCOME TO EVENTHUB
           </span>
@@ -299,7 +307,6 @@ function Home() {
           </p>
 
           <div className="hero-buttons">
-
             <button
               className="primary-btn"
               onClick={() => navigate("/register")}
@@ -313,19 +320,11 @@ function Home() {
             >
               Explore Events
             </button>
-
           </div>
-
         </div>
 
-        {/* =================================
-            3D EVENT GLOBE LOGO
-        ================================= */}
-
         <div className="hero-icon">
-
           <div className="hero-globe-glow">
-
             <img
               src="/images/event-globe.png"
               alt="EventHub 3D Event Globe"
@@ -338,17 +337,13 @@ function Home() {
                 e.currentTarget.style.display = "none";
               }}
             />
-
           </div>
-
         </div>
-
       </section>
 
       {/* FEATURES SECTION */}
 
       <section className="features-section">
-
         <div className="feature-card">
           <h2>🎪</h2>
           <h3>Discover Events</h3>
@@ -366,15 +361,12 @@ function Home() {
           <h3>Great Experiences</h3>
           <p>Create memories that last forever.</p>
         </div>
-
       </section>
 
       {/* EVENTS SECTION */}
 
       <section className="events-section" id="events">
-
         <div className="section-heading">
-
           <div>
             <span className="welcome-label">EXPLORE</span>
             <h2>Discover Events</h2>
@@ -388,15 +380,12 @@ function Home() {
           >
             {loading ? "Refreshing..." : "↻ Refresh Events"}
           </button>
-
         </div>
 
         {/* SEARCH PANEL */}
 
         <div className="event-filter-panel">
-
           <div className="event-search-box">
-
             <Search size={20} />
 
             <input
@@ -416,11 +405,9 @@ function Home() {
                 <X size={18} />
               </button>
             )}
-
           </div>
 
           <div className="event-filter-row">
-
             <div className="event-filter-control">
               <label>
                 <SlidersHorizontal size={16} />
@@ -478,9 +465,7 @@ function Home() {
               <X size={16} />
               Clear Filters
             </button>
-
           </div>
-
         </div>
 
         {/* RESULTS COUNT */}
@@ -495,22 +480,17 @@ function Home() {
         {/* EVENT RESULTS */}
 
         {loading ? (
-
           <div className="empty-state">
             <h3>Loading Events...</h3>
             <p>Please wait while we fetch events.</p>
           </div>
-
         ) : events.length === 0 ? (
-
           <div className="empty-state">
             <h2>🎭</h2>
             <h3>No Events Available</h3>
             <p>New events will be displayed here soon.</p>
           </div>
-
         ) : filteredEvents.length === 0 ? (
-
           <div className="empty-state">
             <h2>🔍</h2>
             <h3>No Matching Events Found</h3>
@@ -523,27 +503,20 @@ function Home() {
               Clear All Filters
             </button>
           </div>
-
         ) : (
-
           <div className="events-grid">
-
             {filteredEvents.map((event, index) => {
-
               const eventId =
                 event.id ?? event.event_id ?? event._id;
 
               const eventImage = getDisplayEventImage(event);
 
               return (
-
                 <div
                   className="event-card"
                   key={eventId ?? index}
                 >
-
                   <div className="event-image">
-
                     <div
                       className="event-image-fallback"
                       style={{
@@ -564,11 +537,9 @@ function Home() {
                     <span className="event-category-badge">
                       {event.category || "Event"}
                     </span>
-
                   </div>
 
                   <div className="event-info">
-
                     <h3>
                       {event.title || event.name || "Untitled Event"}
                     </h3>
@@ -579,7 +550,6 @@ function Home() {
                     </p>
 
                     <div className="event-meta">
-
                       <span>
                         <MapPin size={15} />
                         {event.venue ||
@@ -591,7 +561,6 @@ function Home() {
                         <CalendarDays size={15} />
                         {formatDate(event.date)}
                       </span>
-
                     </div>
 
                     <button
@@ -603,23 +572,17 @@ function Home() {
                     >
                       View Details →
                     </button>
-
                   </div>
-
                 </div>
-
               );
             })}
-
           </div>
         )}
-
       </section>
 
       {/* CALL TO ACTION */}
 
       <section className="home-cta">
-
         <h2>
           Ready to Experience Something Amazing?
         </h2>
@@ -635,17 +598,13 @@ function Home() {
         >
           Create Your Account →
         </button>
-
       </section>
 
       {/* ABOUT US SECTION */}
 
       <section className="about-section" id="about">
-
         <div className="about-container">
-
           <div className="about-content">
-
             <span className="welcome-label">
               ABOUT EVENTHUB
             </span>
@@ -674,45 +633,36 @@ function Home() {
             >
               Explore Events →
             </button>
-
           </div>
 
           <div className="about-visual">
-
             <div className="about-main-icon">
               🎉
             </div>
 
             <div className="about-floating-card">
-
               <span>🎟️</span>
 
               <div>
                 <strong>Easy Booking</strong>
                 <small>Simple event registration</small>
               </div>
-
             </div>
 
             <div className="about-floating-card second">
-
               <span>📱</span>
 
               <div>
                 <strong>Digital Tickets</strong>
                 <small>Smart QR verification</small>
               </div>
-
             </div>
-
           </div>
-
         </div>
 
         {/* MISSION, VISION AND WHY CHOOSE US */}
 
         <div className="about-values">
-
           <div className="about-value-card">
             <div className="about-value-icon">
               <Target size={30} />
@@ -751,13 +701,11 @@ function Home() {
               access digital QR tickets in one place.
             </p>
           </div>
-
         </div>
 
         {/* ABOUT FEATURES */}
 
         <div className="about-extra-features">
-
           <div>
             <Ticket size={25} />
             <h3>Digital Tickets</h3>
@@ -775,15 +723,12 @@ function Home() {
             <h3>Easy Management</h3>
             <p>Simple event and participant management.</p>
           </div>
-
         </div>
-
       </section>
 
       {/* FOOTER */}
 
       <footer className="home-footer">
-
         <h2>✦ EventHub</h2>
 
         <p>
@@ -793,9 +738,7 @@ function Home() {
         <p>
           © 2026 EventHub. All Rights Reserved.
         </p>
-
       </footer>
-
     </div>
   );
 }
