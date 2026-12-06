@@ -1,4 +1,3 @@
-
 import express from "express";
 import pool from "../config/db.js";
 import { protect, adminOnly } from "../middleware/auth.js";
@@ -555,9 +554,7 @@ router.delete("/:id", protect, async (req, res) => {
 
       [result] = await pool.execute(
         `UPDATE event_registrations
-         SET
-           status = 'cancelled',
-           ticket_status = 'cancelled'
+         SET status = 'cancelled'
          WHERE id = ?
            AND LOWER(TRIM(status)) = 'confirmed'`,
         [registrationId]
@@ -568,9 +565,7 @@ router.delete("/:id", protect, async (req, res) => {
 
       [result] = await pool.execute(
         `UPDATE event_registrations
-         SET
-           status = 'cancelled',
-           ticket_status = 'cancelled'
+         SET status = 'cancelled'
          WHERE id = ?
            AND user_id = ?
            AND LOWER(TRIM(status)) = 'confirmed'`,
