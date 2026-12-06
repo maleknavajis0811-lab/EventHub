@@ -31,10 +31,7 @@ const getEventImageUrl = (image) => {
 
   const backendURL = "https://eventhub-1-yq5s.onrender.com";
 
-  if (
-    image.startsWith("data:") ||
-    image.startsWith("blob:")
-  ) {
+  if (image.startsWith("data:") || image.startsWith("blob:")) {
     return image;
   }
 
@@ -65,7 +62,6 @@ const getDisplayEventImage = (event) => {
   try {
     if (eventId) {
       const localImage = getEventImage(eventId);
-
       if (localImage) return localImage;
     }
   } catch (error) {
@@ -364,6 +360,7 @@ function Home() {
       {/* EVENTS SECTION */}
 
       <section className="events-section" id="events">
+
         <div className="section-heading">
           <div>
             <span className="welcome-label">EXPLORE</span>
@@ -406,6 +403,7 @@ function Home() {
           </div>
 
           <div className="event-filter-row">
+
             <div className="event-filter-control">
               <label>
                 <SlidersHorizontal size={16} />
@@ -463,6 +461,7 @@ function Home() {
               <X size={16} />
               Clear Filters
             </button>
+
           </div>
         </div>
 
@@ -502,7 +501,9 @@ function Home() {
             </button>
           </div>
         ) : (
+
           <div className="events-grid">
+
             {filteredEvents.map((event, index) => {
               const eventId =
                 event.id ?? event.event_id ?? event._id;
@@ -513,19 +514,13 @@ function Home() {
                 <div
                   className="event-card"
                   key={eventId ?? index}
-                  style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    height: "100%"
-                  }}
                 >
+
+                  {/* EVENT IMAGE */}
+
                   <div className="event-image">
-                    <div
-                      className="event-image-fallback"
-                      style={{
-                        display: eventImage ? "none" : "flex"
-                      }}
-                    >
+
+                    <div className="event-image-fallback">
                       🎉
                     </div>
 
@@ -540,34 +535,24 @@ function Home() {
                     <span className="event-category-badge">
                       {event.category || "Event"}
                     </span>
+
                   </div>
 
-                  <div
-                    className="event-info"
-                    style={{
-                      display: "flex",
-                      flexDirection: "column",
-                      flex: "1"
-                    }}
-                  >
+                  {/* EVENT INFORMATION */}
+
+                  <div className="event-info">
+
                     <h3>
                       {event.title || event.name || "Untitled Event"}
                     </h3>
 
-                    <p
-                      style={{
-                        display: "-webkit-box",
-                        WebkitLineClamp: 3,
-                        WebkitBoxOrient: "vertical",
-                        overflow: "hidden",
-                        minHeight: "4.5em"
-                      }}
-                    >
+                    <p>
                       {event.description ||
                         "Join us for an amazing experience."}
                     </p>
 
                     <div className="event-meta">
+
                       <span>
                         <MapPin size={15} />
                         {event.venue ||
@@ -579,14 +564,11 @@ function Home() {
                         <CalendarDays size={15} />
                         {formatDate(event.date)}
                       </span>
+
                     </div>
 
                     <button
-                      className="primary-btn"
-                      style={{
-                        marginTop: "auto",
-                        alignSelf: "stretch"
-                      }}
+                      className="primary-btn event-details-btn"
                       disabled={!eventId}
                       onClick={() =>
                         navigate(`/event/${eventId}`)
@@ -594,12 +576,15 @@ function Home() {
                     >
                       View Details →
                     </button>
+
                   </div>
                 </div>
               );
             })}
+
           </div>
         )}
+
       </section>
 
       {/* CALL TO ACTION */}
@@ -625,8 +610,11 @@ function Home() {
       {/* ABOUT US SECTION */}
 
       <section className="about-section" id="about">
+
         <div className="about-container">
+
           <div className="about-content">
+
             <span className="welcome-label">
               ABOUT EVENTHUB
             </span>
@@ -655,9 +643,11 @@ function Home() {
             >
               Explore Events →
             </button>
+
           </div>
 
           <div className="about-visual">
+
             <div className="about-main-icon">
               🎉
             </div>
@@ -679,10 +669,13 @@ function Home() {
                 <small>Smart QR verification</small>
               </div>
             </div>
+
           </div>
+
         </div>
 
         <div className="about-values">
+
           <div className="about-value-card">
             <div className="about-value-icon">
               <Target size={30} />
@@ -721,9 +714,11 @@ function Home() {
               access digital QR tickets in one place.
             </p>
           </div>
+
         </div>
 
         <div className="about-extra-features">
+
           <div>
             <Ticket size={25} />
             <h3>Digital Tickets</h3>
@@ -741,7 +736,9 @@ function Home() {
             <h3>Easy Management</h3>
             <p>Simple event and participant management.</p>
           </div>
+
         </div>
+
       </section>
 
       {/* FOOTER */}
@@ -757,6 +754,7 @@ function Home() {
           © 2026 EventHub. All Rights Reserved.
         </p>
       </footer>
+
     </div>
   );
 }
