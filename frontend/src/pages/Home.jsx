@@ -525,11 +525,13 @@ function Home() {
                     </div>
 
                     {eventImage && (
-                      <img
-                        src={eventImage}
-                        alt={event.title || "Event"}
-                        onError={handleImageError}
-                      />
+                      <div className="event-image-frame">
+                        <img
+                          src={eventImage}
+                          alt={event.title || event.name || "Event"}
+                          onError={handleImageError}
+                        />
+                      </div>
                     )}
 
                     <span className="event-category-badge">
