@@ -40,7 +40,7 @@ app.use(
   cors({
    origin: [
   "http://localhost:5173",
-  "https://YOUR-FRONTEND-URL.onrender.com"
+  "https://eventhub-frontend-lboo.onrender.com"
 ],
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
