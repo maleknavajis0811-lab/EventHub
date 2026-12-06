@@ -77,7 +77,8 @@ export default function Login({ setUser }) {
 
       toast.success("Welcome back to EventHub!");
 
-      navigate("/dashboard", {
+      // Login success thay pachi Home Page open thase
+      navigate("/", {
         replace: true
       });
 
