@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 
@@ -203,6 +202,14 @@ const EventDetails = ({ user }) => {
   };
 
   // ======================================
+  // PRICE TEXT STYLE
+  // ======================================
+
+  const priceTextStyle = {
+    color: "#111827"
+  };
+
+  // ======================================
   // LOADING
   // ======================================
 
@@ -331,7 +338,7 @@ const EventDetails = ({ user }) => {
               <div>
                 <span>TICKET PRICE</span>
 
-                <h2>
+                <h2 style={priceTextStyle}>
                   {formatPrice(event.ticket_price)}
                 </h2>
               </div>
@@ -420,7 +427,7 @@ const EventDetails = ({ user }) => {
             <div>
               <span>TICKET PRICE</span>
 
-              <h3>
+              <h3 style={priceTextStyle}>
                 {formatPrice(event.ticket_price)}
               </h3>
             </div>
@@ -468,7 +475,10 @@ const EventDetails = ({ user }) => {
                 <Ticket size={18} />
 
                 <span>
-                  Ticket Price: {formatPrice(event.ticket_price)}
+                  Ticket Price:{" "}
+                  <strong style={priceTextStyle}>
+                    {formatPrice(event.ticket_price)}
+                  </strong>
                 </span>
               </div>
 
@@ -496,7 +506,7 @@ const EventDetails = ({ user }) => {
             <div className="booking-ticket-price">
               <span>Ticket Price</span>
 
-              <h3>
+              <h3 style={priceTextStyle}>
                 {formatPrice(event.ticket_price)}
               </h3>
             </div>
