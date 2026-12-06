@@ -2,7 +2,10 @@
 import axios from "axios";
 
 const API = axios.create({
-  baseURL: "http://localhost:5000/api"
+  baseURL: "https://eventhub-1-yq5s.onrender.com/api",
+  headers: {
+    "Content-Type": "application/json"
+  }
 });
 
 // Attach JWT token
@@ -16,7 +19,6 @@ API.interceptors.request.use(
 
     // Allow browser to set multipart boundary automatically
     if (config.data instanceof FormData) {
-      config.headers.delete?.("Content-Type");
       delete config.headers["Content-Type"];
     }
 
