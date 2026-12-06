@@ -31,7 +31,6 @@ const getEventImageUrl = (image) => {
 
   const backendURL = "https://eventhub-1-yq5s.onrender.com";
 
-  // Keep data and blob images unchanged
   if (
     image.startsWith("data:") ||
     image.startsWith("blob:")
@@ -39,7 +38,6 @@ const getEventImageUrl = (image) => {
     return image;
   }
 
-  // Replace old localhost URLs with Render backend URL
   if (image.startsWith("http://localhost:5000")) {
     return image.replace("http://localhost:5000", backendURL);
   }
@@ -515,6 +513,11 @@ function Home() {
                 <div
                   className="event-card"
                   key={eventId ?? index}
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    height: "100%"
+                  }}
                 >
                   <div className="event-image">
                     <div
@@ -539,12 +542,27 @@ function Home() {
                     </span>
                   </div>
 
-                  <div className="event-info">
+                  <div
+                    className="event-info"
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      flex: "1"
+                    }}
+                  >
                     <h3>
                       {event.title || event.name || "Untitled Event"}
                     </h3>
 
-                    <p>
+                    <p
+                      style={{
+                        display: "-webkit-box",
+                        WebkitLineClamp: 3,
+                        WebkitBoxOrient: "vertical",
+                        overflow: "hidden",
+                        minHeight: "4.5em"
+                      }}
+                    >
                       {event.description ||
                         "Join us for an amazing experience."}
                     </p>
@@ -565,6 +583,10 @@ function Home() {
 
                     <button
                       className="primary-btn"
+                      style={{
+                        marginTop: "auto",
+                        alignSelf: "stretch"
+                      }}
                       disabled={!eventId}
                       onClick={() =>
                         navigate(`/event/${eventId}`)
@@ -660,8 +682,6 @@ function Home() {
           </div>
         </div>
 
-        {/* MISSION, VISION AND WHY CHOOSE US */}
-
         <div className="about-values">
           <div className="about-value-card">
             <div className="about-value-icon">
@@ -702,8 +722,6 @@ function Home() {
             </p>
           </div>
         </div>
-
-        {/* ABOUT FEATURES */}
 
         <div className="about-extra-features">
           <div>
