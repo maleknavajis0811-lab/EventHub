@@ -34,22 +34,48 @@ import Registration from "./pages/Registration.jsx";
 import ForgotPassword from "./pages/ForgotPassword.jsx";
 
 // =====================================
+// GLOBAL WHITE BACKGROUND
+// =====================================
+
+function WhiteBackground() {
+  useEffect(() => {
+    document.body.style.backgroundColor = "#ffffff";
+    document.documentElement.style.backgroundColor = "#ffffff";
+
+    const root = document.getElementById("root");
+
+    if (root) {
+      root.style.backgroundColor = "#ffffff";
+      root.style.minHeight = "100vh";
+    }
+
+    return () => {
+      document.body.style.backgroundColor = "";
+      document.documentElement.style.backgroundColor = "";
+
+      if (root) {
+        root.style.backgroundColor = "";
+        root.style.minHeight = "";
+      }
+    };
+  }, []);
+
+  return null;
+}
+
+// =====================================
 // SCROLL TO TOP COMPONENT
 // =====================================
 
 function ScrollToTop() {
-
   const { pathname } = useLocation();
 
   useEffect(() => {
-
-    // Every page navigation starts from top
     window.scrollTo({
       top: 0,
       left: 0,
       behavior: "instant"
     });
-
   }, [pathname]);
 
   return null;
@@ -60,13 +86,12 @@ function ScrollToTop() {
 // =====================================
 
 function ProtectedRoute({ user, children, admin = false }) {
-
   if (!user) {
     return <Navigate to="/login" replace />;
   }
 
   if (admin && user.role !== "admin") {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to="/" replace />;
   }
 
   return children || <Outlet />;
@@ -77,19 +102,28 @@ function ProtectedRoute({ user, children, admin = false }) {
 // =====================================
 
 function AdminLayout({ user, setUser, children }) {
-
   return (
-    <div className="admin-layout">
-
+    <div
+      className="admin-layout"
+      style={{
+        backgroundColor: "#ffffff",
+        minHeight: "100vh"
+      }}
+    >
       <Sidebar
         user={user}
         setUser={setUser}
       />
 
-      <main className="admin-main-content">
+      <main
+        className="admin-main-content"
+        style={{
+          backgroundColor: "#ffffff",
+          minHeight: "100vh"
+        }}
+      >
         {children || <Outlet />}
       </main>
-
     </div>
   );
 }
@@ -99,19 +133,30 @@ function AdminLayout({ user, setUser, children }) {
 // =====================================
 
 function UserLayout({ user, setUser, children }) {
-
   return (
-    <div className="user-layout">
-
+    <div
+      className="user-layout"
+      style={{
+        backgroundColor: "#ffffff",
+        minHeight: "100vh",
+        color: "#222222"
+      }}
+    >
       <Navbar
         user={user}
         setUser={setUser}
       />
 
-      <main className="user-main-content">
+      <main
+        className="user-main-content"
+        style={{
+          backgroundColor: "#ffffff",
+          minHeight: "100vh",
+          color: "#222222"
+        }}
+      >
         {children || <Outlet />}
       </main>
-
     </div>
   );
 }
@@ -121,11 +166,8 @@ function UserLayout({ user, setUser, children }) {
 // =====================================
 
 function AppContent() {
-
   const [user, setUser] = useState(() => {
-
     try {
-
       const storedUser = localStorage.getItem("user");
 
       return storedUser
@@ -133,26 +175,21 @@ function AppContent() {
         : null;
 
     } catch (error) {
-
       console.error("User Data Error:", error);
 
       localStorage.removeItem("user");
 
       return null;
     }
-
   });
 
   const isAdmin = user?.role === "admin";
 
   return (
     <>
-
-      {/* SCROLL RESET */}
+      <WhiteBackground />
 
       <ScrollToTop />
-
-      {/* TOASTER */}
 
       <Toaster
         position="top-right"
@@ -171,19 +208,15 @@ function AppContent() {
           path="/"
           element={
             isAdmin ? (
-
               <ProtectedRoute user={user} admin>
                 <AdminLayout user={user} setUser={setUser}>
                   <Home />
                 </AdminLayout>
               </ProtectedRoute>
-
             ) : (
-
               <UserLayout user={user} setUser={setUser}>
                 <Home />
               </UserLayout>
-
             )
           }
         />
@@ -229,27 +262,21 @@ function AppContent() {
           path="/dashboard"
           element={
             <ProtectedRoute user={user}>
-
               {isAdmin ? (
-
                 <AdminLayout user={user} setUser={setUser}>
                   <Dashboard
                     user={user}
                     setUser={setUser}
                   />
                 </AdminLayout>
-
               ) : (
-
                 <UserLayout user={user} setUser={setUser}>
                   <Dashboard
                     user={user}
                     setUser={setUser}
                   />
                 </UserLayout>
-
               )}
-
             </ProtectedRoute>
           }
         />
@@ -262,19 +289,15 @@ function AppContent() {
           path="/about"
           element={
             isAdmin ? (
-
               <ProtectedRoute user={user} admin>
                 <AdminLayout user={user} setUser={setUser}>
                   <About />
                 </AdminLayout>
               </ProtectedRoute>
-
             ) : (
-
               <UserLayout user={user} setUser={setUser}>
                 <About />
               </UserLayout>
-
             )
           }
         />
@@ -287,19 +310,15 @@ function AppContent() {
           path="/contact"
           element={
             isAdmin ? (
-
               <ProtectedRoute user={user} admin>
                 <AdminLayout user={user} setUser={setUser}>
                   <Contact />
                 </AdminLayout>
               </ProtectedRoute>
-
             ) : (
-
               <UserLayout user={user} setUser={setUser}>
                 <Contact />
               </UserLayout>
-
             )
           }
         />
@@ -340,21 +359,15 @@ function AppContent() {
           path="/my-events"
           element={
             <ProtectedRoute user={user}>
-
               {isAdmin ? (
-
                 <AdminLayout user={user} setUser={setUser}>
                   <MyEvents user={user} />
                 </AdminLayout>
-
               ) : (
-
                 <UserLayout user={user} setUser={setUser}>
                   <MyEvents user={user} />
                 </UserLayout>
-
               )}
-
             </ProtectedRoute>
           }
         />
@@ -370,7 +383,6 @@ function AppContent() {
             </ProtectedRoute>
           }
         >
-
           <Route
             path="/add-event"
             element={<EventForm />}
@@ -395,7 +407,6 @@ function AppContent() {
             path="/ticket-scanner"
             element={<TicketScanner />}
           />
-
         </Route>
 
         {/* =====================================
@@ -425,7 +436,6 @@ function AppContent() {
         />
 
       </Routes>
-
     </>
   );
 }
@@ -435,12 +445,9 @@ function AppContent() {
 // =====================================
 
 export default function App() {
-
   return (
     <BrowserRouter>
-
       <AppContent />
-
     </BrowserRouter>
   );
 }
