@@ -31,15 +31,24 @@ const getEventImageUrl = (image) => {
 
   const backendURL = "https://eventhub-1-yq5s.onrender.com";
 
-  if (image.startsWith("data:") || image.startsWith("blob:")) {
+  if (
+    image.startsWith("data:") ||
+    image.startsWith("blob:")
+  ) {
     return image;
   }
 
   if (image.startsWith("http://localhost:5000")) {
-    return image.replace("http://localhost:5000", backendURL);
+    return image.replace(
+      "http://localhost:5000",
+      backendURL
+    );
   }
 
-  if (image.startsWith("https://") || image.startsWith("http://")) {
+  if (
+    image.startsWith("https://") ||
+    image.startsWith("http://")
+  ) {
     return image;
   }
 
@@ -57,12 +66,16 @@ const getEventImageUrl = (image) => {
 // =====================================
 
 const getDisplayEventImage = (event) => {
-  const eventId = event.id ?? event.event_id ?? event._id;
+  const eventId =
+    event.id ?? event.event_id ?? event._id;
 
   try {
     if (eventId) {
       const localImage = getEventImage(eventId);
-      if (localImage) return localImage;
+
+      if (localImage) {
+        return localImage;
+      }
     }
   } catch (error) {
     console.error("Local image error:", error);
@@ -80,7 +93,9 @@ const getEventDate = (date) => {
 
   const timestamp = new Date(date).getTime();
 
-  return Number.isNaN(timestamp) ? null : timestamp;
+  return Number.isNaN(timestamp)
+    ? null
+    : timestamp;
 };
 
 // =====================================
@@ -116,10 +131,14 @@ function Home() {
       } else {
         setEvents([]);
       }
+
     } catch (error) {
       console.error("Event Fetch Error:", error);
+
       toast.error("Unable to load events");
+
       setEvents([]);
+
     } finally {
       setLoading(false);
     }
@@ -136,9 +155,11 @@ function Home() {
   useEffect(() => {
     if (window.location.hash === "#about") {
       setTimeout(() => {
-        document.getElementById("about")?.scrollIntoView({
-          behavior: "smooth"
-        });
+        document
+          .getElementById("about")
+          ?.scrollIntoView({
+            behavior: "smooth"
+          });
       }, 300);
     }
   }, []);
@@ -165,6 +186,7 @@ function Home() {
 
   const filteredEvents = useMemo(() => {
     const today = new Date();
+
     today.setHours(0, 0, 0, 0);
 
     const todayTime = today.getTime();
@@ -184,20 +206,29 @@ function Home() {
         eventCategory.toLowerCase().includes(searchText);
 
       const matchesCategory =
-        category === "All" || eventCategory === category;
+        category === "All" ||
+        eventCategory === category;
 
       const timestamp = getEventDate(event.date);
 
       const matchesType =
         eventType === "all" ||
-        (eventType === "upcoming" &&
+        (
+          eventType === "upcoming" &&
           timestamp !== null &&
-          timestamp >= todayTime) ||
-        (eventType === "past" &&
+          timestamp >= todayTime
+        ) ||
+        (
+          eventType === "past" &&
           timestamp !== null &&
-          timestamp < todayTime);
+          timestamp < todayTime
+        );
 
-      return matchesSearch && matchesCategory && matchesType;
+      return (
+        matchesSearch &&
+        matchesCategory &&
+        matchesType
+      );
     });
 
     result.sort((a, b) => {
@@ -207,13 +238,19 @@ function Home() {
       if (dateA === null) return 1;
       if (dateB === null) return -1;
 
-      if (sortBy === "oldest") return dateA - dateB;
-      if (sortBy === "latest") return dateB - dateA;
+      if (sortBy === "oldest") {
+        return dateA - dateB;
+      }
+
+      if (sortBy === "latest") {
+        return dateB - dateA;
+      }
 
       return dateA - dateB;
     });
 
     return result;
+
   }, [events, search, category, sortBy, eventType]);
 
   // =====================================
@@ -232,7 +269,9 @@ function Home() {
   // =====================================
 
   const formatDate = (date) => {
-    if (!date) return "Date to be announced";
+    if (!date) {
+      return "Date to be announced";
+    }
 
     const parsed = new Date(date);
 
@@ -253,10 +292,14 @@ function Home() {
   // =====================================
 
   const handleImageError = (e) => {
-    e.currentTarget.style.display = "none";
+    const image = e.currentTarget;
 
-    const fallback = e.currentTarget.parentElement
-      ?.querySelector(".event-image-fallback");
+    image.style.display = "none";
+
+    const fallback =
+      image.parentElement?.querySelector(
+        ".event-image-fallback"
+      );
 
     if (fallback) {
       fallback.style.display = "flex";
@@ -268,9 +311,11 @@ function Home() {
   // =====================================
 
   const scrollToEvents = () => {
-    document.getElementById("events")?.scrollIntoView({
-      behavior: "smooth"
-    });
+    document
+      .getElementById("events")
+      ?.scrollIntoView({
+        behavior: "smooth"
+      });
   };
 
   // =====================================
@@ -283,7 +328,9 @@ function Home() {
       {/* HERO SECTION */}
 
       <section className="home-hero">
+
         <div className="hero-content">
+
           <span className="welcome-label">
             WELCOME TO EVENTHUB
           </span>
@@ -301,6 +348,7 @@ function Home() {
           </p>
 
           <div className="hero-buttons">
+
             <button
               className="primary-btn"
               onClick={() => navigate("/register")}
@@ -314,11 +362,15 @@ function Home() {
             >
               Explore Events
             </button>
+
           </div>
+
         </div>
 
         <div className="hero-icon">
+
           <div className="hero-globe-glow">
+
             <img
               src="/images/event-globe.png"
               alt="EventHub 3D Event Globe"
@@ -328,16 +380,21 @@ function Home() {
                   "Event Globe image not found:",
                   e.currentTarget.src
                 );
+
                 e.currentTarget.style.display = "none";
               }}
             />
+
           </div>
+
         </div>
+
       </section>
 
       {/* FEATURES SECTION */}
 
       <section className="features-section">
+
         <div className="feature-card">
           <h2>🎪</h2>
           <h3>Discover Events</h3>
@@ -355,17 +412,28 @@ function Home() {
           <h3>Great Experiences</h3>
           <p>Create memories that last forever.</p>
         </div>
+
       </section>
 
       {/* EVENTS SECTION */}
 
-      <section className="events-section" id="events">
+      <section
+        className="events-section"
+        id="events"
+      >
 
         <div className="section-heading">
+
           <div>
-            <span className="welcome-label">EXPLORE</span>
+            <span className="welcome-label">
+              EXPLORE
+            </span>
+
             <h2>Discover Events</h2>
-            <p>Find your next favourite experience.</p>
+
+            <p>
+              Find your next favourite experience.
+            </p>
           </div>
 
           <button
@@ -373,21 +441,28 @@ function Home() {
             onClick={fetchEvents}
             disabled={loading}
           >
-            {loading ? "Refreshing..." : "↻ Refresh Events"}
+            {loading
+              ? "Refreshing..."
+              : "↻ Refresh Events"}
           </button>
+
         </div>
 
         {/* SEARCH PANEL */}
 
         <div className="event-filter-panel">
+
           <div className="event-search-box">
+
             <Search size={20} />
 
             <input
               type="text"
               placeholder="Search events by name, venue or category..."
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) =>
+                setSearch(e.target.value)
+              }
             />
 
             {search && (
@@ -400,11 +475,13 @@ function Home() {
                 <X size={18} />
               </button>
             )}
+
           </div>
 
           <div className="event-filter-row">
 
             <div className="event-filter-control">
+
               <label>
                 <SlidersHorizontal size={16} />
                 Category
@@ -412,17 +489,26 @@ function Home() {
 
               <select
                 value={category}
-                onChange={(e) => setCategory(e.target.value)}
+                onChange={(e) =>
+                  setCategory(e.target.value)
+                }
               >
                 {categories.map((item) => (
-                  <option key={item} value={item}>
-                    {item === "All" ? "All Categories" : item}
+                  <option
+                    key={item}
+                    value={item}
+                  >
+                    {item === "All"
+                      ? "All Categories"
+                      : item}
                   </option>
                 ))}
               </select>
+
             </div>
 
             <div className="event-filter-control">
+
               <label>
                 <CalendarDays size={16} />
                 Event Type
@@ -430,15 +516,28 @@ function Home() {
 
               <select
                 value={eventType}
-                onChange={(e) => setEventType(e.target.value)}
+                onChange={(e) =>
+                  setEventType(e.target.value)
+                }
               >
-                <option value="all">All Events</option>
-                <option value="upcoming">Upcoming Events</option>
-                <option value="past">Past Events</option>
+                <option value="all">
+                  All Events
+                </option>
+
+                <option value="upcoming">
+                  Upcoming Events
+                </option>
+
+                <option value="past">
+                  Past Events
+                </option>
+
               </select>
+
             </div>
 
             <div className="event-filter-control">
+
               <label>
                 <ArrowUpDown size={16} />
                 Sort By
@@ -446,12 +545,24 @@ function Home() {
 
               <select
                 value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
+                onChange={(e) =>
+                  setSortBy(e.target.value)
+                }
               >
-                <option value="upcoming">Nearest First</option>
-                <option value="latest">Latest First</option>
-                <option value="oldest">Oldest First</option>
+                <option value="upcoming">
+                  Nearest First
+                </option>
+
+                <option value="latest">
+                  Latest First
+                </option>
+
+                <option value="oldest">
+                  Oldest First
+                </option>
+
               </select>
+
             </div>
 
             <button
@@ -463,35 +574,66 @@ function Home() {
             </button>
 
           </div>
+
         </div>
 
         {/* RESULTS COUNT */}
 
         <div className="event-results-info">
+
           <p>
-            Showing <strong>{filteredEvents.length}</strong> of{" "}
-            <strong>{events.length}</strong> events
+            Showing{" "}
+            <strong>
+              {filteredEvents.length}
+            </strong>{" "}
+            of{" "}
+            <strong>
+              {events.length}
+            </strong>{" "}
+            events
           </p>
+
         </div>
 
         {/* EVENT RESULTS */}
 
         {loading ? (
+
           <div className="empty-state">
+
             <h3>Loading Events...</h3>
-            <p>Please wait while we fetch events.</p>
+
+            <p>
+              Please wait while we fetch events.
+            </p>
+
           </div>
+
         ) : events.length === 0 ? (
+
           <div className="empty-state">
+
             <h2>🎭</h2>
+
             <h3>No Events Available</h3>
-            <p>New events will be displayed here soon.</p>
+
+            <p>
+              New events will be displayed here soon.
+            </p>
+
           </div>
+
         ) : filteredEvents.length === 0 ? (
+
           <div className="empty-state">
+
             <h2>🔍</h2>
+
             <h3>No Matching Events Found</h3>
-            <p>Try changing your search or filter settings.</p>
+
+            <p>
+              Try changing your search or filter settings.
+            </p>
 
             <button
               className="primary-btn"
@@ -499,44 +641,64 @@ function Home() {
             >
               Clear All Filters
             </button>
+
           </div>
+
         ) : (
 
           <div className="events-grid">
 
             {filteredEvents.map((event, index) => {
-              const eventId =
-                event.id ?? event.event_id ?? event._id;
 
-              const eventImage = getDisplayEventImage(event);
+              const eventId =
+                event.id ??
+                event.event_id ??
+                event._id;
+
+              const eventImage =
+                getDisplayEventImage(event);
 
               return (
+
                 <div
                   className="event-card"
                   key={eventId ?? index}
                 >
 
-                  {/* EVENT IMAGE */}
+                  {/* EVENT IMAGE - UPDATED */}
 
                   <div className="event-image">
 
-                    <div className="event-image-fallback">
+                    {/* Fallback Image */}
+
+                    <div
+                      className="event-image-fallback"
+                      style={{
+                        display: eventImage
+                          ? "none"
+                          : "flex"
+                      }}
+                    >
                       🎉
                     </div>
 
-                    {eventImage && (
-                      <div className="event-image-frame">
-                        <img
-                          src={eventImage}
-                          alt={event.title || event.name || "Event"}
-                          onError={handleImageError}
-                        />
-                      </div>
-                    )}
+                    {/* Actual Event Image */}
 
-                    <span className="event-category-badge">
-                      {event.category || "Event"}
-                    </span>
+                    {eventImage && (
+
+                      <img
+                        src={eventImage}
+                        alt={
+                          event.title ||
+                          event.name ||
+                          "Event"
+                        }
+                        className="event-card-image"
+                        loading="lazy"
+                        onError={handleImageError}
+                      />
+
+                    )}
 
                   </div>
 
@@ -545,7 +707,9 @@ function Home() {
                   <div className="event-info">
 
                     <h3>
-                      {event.title || event.name || "Untitled Event"}
+                      {event.title ||
+                        event.name ||
+                        "Untitled Event"}
                     </h3>
 
                     <p>
@@ -557,6 +721,7 @@ function Home() {
 
                       <span>
                         <MapPin size={15} />
+
                         {event.venue ||
                           event.location ||
                           "Location not available"}
@@ -564,6 +729,7 @@ function Home() {
 
                       <span>
                         <CalendarDays size={15} />
+
                         {formatDate(event.date)}
                       </span>
 
@@ -580,11 +746,15 @@ function Home() {
                     </button>
 
                   </div>
+
                 </div>
+
               );
+
             })}
 
           </div>
+
         )}
 
       </section>
@@ -592,6 +762,7 @@ function Home() {
       {/* CALL TO ACTION */}
 
       <section className="home-cta">
+
         <h2>
           Ready to Experience Something Amazing?
         </h2>
@@ -607,11 +778,15 @@ function Home() {
         >
           Create Your Account →
         </button>
+
       </section>
 
       {/* ABOUT US SECTION */}
 
-      <section className="about-section" id="about">
+      <section
+        className="about-section"
+        id="about"
+      >
 
         <div className="about-container">
 
@@ -655,21 +830,31 @@ function Home() {
             </div>
 
             <div className="about-floating-card">
+
               <span>🎟️</span>
 
               <div>
                 <strong>Easy Booking</strong>
-                <small>Simple event registration</small>
+
+                <small>
+                  Simple event registration
+                </small>
               </div>
+
             </div>
 
             <div className="about-floating-card second">
+
               <span>📱</span>
 
               <div>
                 <strong>Digital Tickets</strong>
-                <small>Smart QR verification</small>
+
+                <small>
+                  Smart QR verification
+                </small>
               </div>
+
             </div>
 
           </div>
@@ -679,6 +864,7 @@ function Home() {
         <div className="about-values">
 
           <div className="about-value-card">
+
             <div className="about-value-icon">
               <Target size={30} />
             </div>
@@ -689,9 +875,11 @@ function Home() {
               To make event discovery, registration and
               ticket management easy, accessible and reliable.
             </p>
+
           </div>
 
           <div className="about-value-card">
+
             <div className="about-value-icon">
               <Eye size={30} />
             </div>
@@ -702,9 +890,11 @@ function Home() {
               To connect people through amazing experiences
               and become a trusted destination for events.
             </p>
+
           </div>
 
           <div className="about-value-card">
+
             <div className="about-value-icon">
               <Heart size={30} />
             </div>
@@ -715,6 +905,7 @@ function Home() {
               Discover events, book tickets online and
               access digital QR tickets in one place.
             </p>
+
           </div>
 
         </div>
@@ -723,20 +914,32 @@ function Home() {
 
           <div>
             <Ticket size={25} />
+
             <h3>Digital Tickets</h3>
-            <p>Convenient online ticket access.</p>
+
+            <p>
+              Convenient online ticket access.
+            </p>
           </div>
 
           <div>
             <ShieldCheck size={25} />
+
             <h3>Secure Verification</h3>
-            <p>QR-based ticket verification.</p>
+
+            <p>
+              QR-based ticket verification.
+            </p>
           </div>
 
           <div>
             <Users size={25} />
+
             <h3>Easy Management</h3>
-            <p>Simple event and participant management.</p>
+
+            <p>
+              Simple event and participant management.
+            </p>
           </div>
 
         </div>
@@ -746,6 +949,7 @@ function Home() {
       {/* FOOTER */}
 
       <footer className="home-footer">
+
         <h2>✦ EventHub</h2>
 
         <p>
@@ -755,6 +959,7 @@ function Home() {
         <p>
           © 2026 EventHub. All Rights Reserved.
         </p>
+
       </footer>
 
     </div>
