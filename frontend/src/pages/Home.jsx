@@ -19,7 +19,6 @@ import {
 
 import api from "../api";
 import toast from "react-hot-toast";
-
 import { getEventImage } from "../utils/imageStorage";
 
 // =====================================
@@ -249,21 +248,6 @@ function Home() {
   };
 
   // =====================================
-  // HANDLE EVENT IMAGE ERROR
-  // =====================================
-
-  const handleImageError = (e) => {
-    e.currentTarget.style.display = "none";
-
-    const fallback = e.currentTarget.parentElement
-      ?.querySelector(".event-image-fallback");
-
-    if (fallback) {
-      fallback.style.display = "flex";
-    }
-  };
-
-  // =====================================
   // SCROLL TO EVENTS
   // =====================================
 
@@ -284,6 +268,7 @@ function Home() {
 
       <section className="home-hero">
         <div className="hero-content">
+
           <span className="welcome-label">
             WELCOME TO EVENTHUB
           </span>
@@ -301,6 +286,7 @@ function Home() {
           </p>
 
           <div className="hero-buttons">
+
             <button
               className="primary-btn"
               onClick={() => navigate("/register")}
@@ -314,11 +300,13 @@ function Home() {
             >
               Explore Events
             </button>
+
           </div>
         </div>
 
         <div className="hero-icon">
           <div className="hero-globe-glow">
+
             <img
               src="/images/event-globe.png"
               alt="EventHub 3D Event Globe"
@@ -331,6 +319,7 @@ function Home() {
                 e.currentTarget.style.display = "none";
               }}
             />
+
           </div>
         </div>
       </section>
@@ -338,6 +327,7 @@ function Home() {
       {/* FEATURES SECTION */}
 
       <section className="features-section">
+
         <div className="feature-card">
           <h2>🎪</h2>
           <h3>Discover Events</h3>
@@ -355,6 +345,7 @@ function Home() {
           <h3>Great Experiences</h3>
           <p>Create memories that last forever.</p>
         </div>
+
       </section>
 
       {/* EVENTS SECTION */}
@@ -362,6 +353,7 @@ function Home() {
       <section className="events-section" id="events">
 
         <div className="section-heading">
+
           <div>
             <span className="welcome-label">EXPLORE</span>
             <h2>Discover Events</h2>
@@ -375,12 +367,15 @@ function Home() {
           >
             {loading ? "Refreshing..." : "↻ Refresh Events"}
           </button>
+
         </div>
 
         {/* SEARCH PANEL */}
 
         <div className="event-filter-panel">
+
           <div className="event-search-box">
+
             <Search size={20} />
 
             <input
@@ -400,11 +395,13 @@ function Home() {
                 <X size={18} />
               </button>
             )}
+
           </div>
 
           <div className="event-filter-row">
 
             <div className="event-filter-control">
+
               <label>
                 <SlidersHorizontal size={16} />
                 Category
@@ -420,9 +417,11 @@ function Home() {
                   </option>
                 ))}
               </select>
+
             </div>
 
             <div className="event-filter-control">
+
               <label>
                 <CalendarDays size={16} />
                 Event Type
@@ -436,9 +435,11 @@ function Home() {
                 <option value="upcoming">Upcoming Events</option>
                 <option value="past">Past Events</option>
               </select>
+
             </div>
 
             <div className="event-filter-control">
+
               <label>
                 <ArrowUpDown size={16} />
                 Sort By
@@ -452,6 +453,7 @@ function Home() {
                 <option value="latest">Latest First</option>
                 <option value="oldest">Oldest First</option>
               </select>
+
             </div>
 
             <button
@@ -468,26 +470,33 @@ function Home() {
         {/* RESULTS COUNT */}
 
         <div className="event-results-info">
+
           <p>
             Showing <strong>{filteredEvents.length}</strong> of{" "}
             <strong>{events.length}</strong> events
           </p>
+
         </div>
 
         {/* EVENT RESULTS */}
 
         {loading ? (
+
           <div className="empty-state">
             <h3>Loading Events...</h3>
             <p>Please wait while we fetch events.</p>
           </div>
+
         ) : events.length === 0 ? (
+
           <div className="empty-state">
             <h2>🎭</h2>
             <h3>No Events Available</h3>
             <p>New events will be displayed here soon.</p>
           </div>
+
         ) : filteredEvents.length === 0 ? (
+
           <div className="empty-state">
             <h2>🔍</h2>
             <h3>No Matching Events Found</h3>
@@ -499,44 +508,91 @@ function Home() {
             >
               Clear All Filters
             </button>
+
           </div>
+
         ) : (
 
           <div className="events-grid">
 
             {filteredEvents.map((event, index) => {
+
               const eventId =
                 event.id ?? event.event_id ?? event._id;
 
               const eventImage = getDisplayEventImage(event);
 
               return (
+
                 <div
                   className="event-card"
                   key={eventId ?? index}
                 >
 
-                  {/* EVENT IMAGE */}
+                  {/* EVENT IMAGE - FIXED */}
 
-                  <div className="event-image">
+                  <div
+                    className="event-image"
+                    style={{
+                      width: "100%",
+                      height: "270px",
+                      minHeight: "270px",
+                      position: "relative",
+                      overflow: "hidden",
+                      display: "block",
+                      background: "#e9e5ff",
+                      borderRadius: "14px 14px 0 0",
+                      flexShrink: 0
+                    }}
+                  >
 
-                    <div className="event-image-fallback">
+                    {eventImage ? (
+
+                      <img
+                        src={eventImage}
+                        alt={event.title || event.name || "Event"}
+                        onError={(e) => {
+                          e.currentTarget.style.display = "none";
+
+                          const fallback =
+                            e.currentTarget.parentElement.querySelector(
+                              ".event-image-fallback"
+                            );
+
+                          if (fallback) {
+                            fallback.style.display = "flex";
+                          }
+                        }}
+                        style={{
+                          width: "100%",
+                          height: "100%",
+                          display: "block",
+                          objectFit: "cover",
+                          objectPosition: "center center",
+                          margin: 0,
+                          padding: 0,
+                          border: "none"
+                        }}
+                      />
+
+                    ) : null}
+
+                    <div
+                      className="event-image-fallback"
+                      style={{
+                        width: "100%",
+                        height: "100%",
+                        display: eventImage ? "none" : "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        fontSize: "55px",
+                        background: "#e9e5ff",
+                        position: "absolute",
+                        inset: 0
+                      }}
+                    >
                       🎉
                     </div>
-
-                    {eventImage && (
-                      <div className="event-image-frame">
-                        <img
-                          src={eventImage}
-                          alt={event.title || event.name || "Event"}
-                          onError={handleImageError}
-                        />
-                      </div>
-                    )}
-
-                    <span className="event-category-badge">
-                      {event.category || "Event"}
-                    </span>
 
                   </div>
 
@@ -580,11 +636,14 @@ function Home() {
                     </button>
 
                   </div>
+
                 </div>
+
               );
             })}
 
           </div>
+
         )}
 
       </section>
@@ -592,6 +651,7 @@ function Home() {
       {/* CALL TO ACTION */}
 
       <section className="home-cta">
+
         <h2>
           Ready to Experience Something Amazing?
         </h2>
@@ -607,6 +667,7 @@ function Home() {
         >
           Create Your Account →
         </button>
+
       </section>
 
       {/* ABOUT US SECTION */}
@@ -655,21 +716,25 @@ function Home() {
             </div>
 
             <div className="about-floating-card">
+
               <span>🎟️</span>
 
               <div>
                 <strong>Easy Booking</strong>
                 <small>Simple event registration</small>
               </div>
+
             </div>
 
             <div className="about-floating-card second">
+
               <span>📱</span>
 
               <div>
                 <strong>Digital Tickets</strong>
                 <small>Smart QR verification</small>
               </div>
+
             </div>
 
           </div>
@@ -679,6 +744,7 @@ function Home() {
         <div className="about-values">
 
           <div className="about-value-card">
+
             <div className="about-value-icon">
               <Target size={30} />
             </div>
@@ -689,9 +755,11 @@ function Home() {
               To make event discovery, registration and
               ticket management easy, accessible and reliable.
             </p>
+
           </div>
 
           <div className="about-value-card">
+
             <div className="about-value-icon">
               <Eye size={30} />
             </div>
@@ -702,9 +770,11 @@ function Home() {
               To connect people through amazing experiences
               and become a trusted destination for events.
             </p>
+
           </div>
 
           <div className="about-value-card">
+
             <div className="about-value-icon">
               <Heart size={30} />
             </div>
@@ -715,6 +785,7 @@ function Home() {
               Discover events, book tickets online and
               access digital QR tickets in one place.
             </p>
+
           </div>
 
         </div>
@@ -746,6 +817,7 @@ function Home() {
       {/* FOOTER */}
 
       <footer className="home-footer">
+
         <h2>✦ EventHub</h2>
 
         <p>
@@ -755,6 +827,7 @@ function Home() {
         <p>
           © 2026 EventHub. All Rights Reserved.
         </p>
+
       </footer>
 
     </div>
