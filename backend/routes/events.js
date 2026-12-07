@@ -1,59 +1,40 @@
-
 import express from "express";
 import pool from "../config/db.js";
 import { protect, adminOnly } from "../middleware/auth.js";
 
 import multer from "multer";
-import path from "path";
-import fs from "fs";
-import { randomUUID } from "crypto";
-import { fileURLToPath } from "url";
+import { v2 as cloudinary } from "cloudinary";
 
 const router = express.Router();
 
-// Correct backend/uploads path
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+// =====================================
+// CLOUDINARY CONFIG
+// =====================================
 
-const uploadDir = path.resolve(__dirname, "../uploads");
-
-fs.mkdirSync(uploadDir, { recursive: true });
-
-// Allowed image types
-const mimeTypes = {
-  "image/jpeg": ".jpg",
-  "image/png": ".png",
-  "image/webp": ".webp",
-  "image/gif": ".gif"
-};
-
-// Multer storage
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, uploadDir);
-  },
-
-  filename: (req, file, cb) => {
-    const extension = mimeTypes[file.mimetype];
-
-    if (!extension) {
-      return cb(new Error("Invalid image format"));
-    }
-
-    cb(
-      null,
-      `event-${Date.now()}-${randomUUID()}${extension}`
-    );
-  }
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET
 });
 
+// =====================================
+// MULTER - IMAGE MEMORY STORAGE
+// =====================================
+
+const allowedMimeTypes = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/gif"
+];
+
 const upload = multer({
-  storage,
+  storage: multer.memoryStorage(),
   limits: {
     fileSize: 5 * 1024 * 1024
   },
   fileFilter: (req, file, cb) => {
-    if (!mimeTypes[file.mimetype]) {
+    if (!allowedMimeTypes.includes(file.mimetype)) {
       return cb(
         new Error("Only JPG, PNG, WEBP and GIF images are allowed")
       );
@@ -63,7 +44,6 @@ const upload = multer({
   }
 });
 
-// Upload error handler
 const uploadImage = (req, res, next) => {
   upload.single("image")(req, res, (error) => {
     if (error) {
@@ -77,22 +57,34 @@ const uploadImage = (req, res, next) => {
   });
 };
 
-// Delete old uploaded image safely
-const deleteOldImage = (imagePath) => {
-  if (!imagePath || typeof imagePath !== "string") return;
+// =====================================
+// UPLOAD BUFFER TO CLOUDINARY
+// =====================================
 
-  const filename = path.basename(imagePath);
+const uploadToCloudinary = (file) => {
+  return new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      {
+        folder: "eventhub/events",
+        resource_type: "image"
+      },
+      (error, result) => {
+        if (error) {
+          return reject(error);
+        }
 
-  if (!filename.startsWith("event-")) return;
+        resolve(result);
+      }
+    );
 
-  const fullPath = path.join(uploadDir, filename);
-
-  if (fs.existsSync(fullPath)) {
-    fs.unlinkSync(fullPath);
-  }
+    stream.end(file.buffer);
+  });
 };
 
-// Ticket price validation
+// =====================================
+// TICKET PRICE VALIDATION
+// =====================================
+
 const getValidTicketPrice = (value) => {
   if (
     value === undefined ||
@@ -111,7 +103,10 @@ const getValidTicketPrice = (value) => {
   return price;
 };
 
+// =====================================
 // GET ALL EVENTS
+// =====================================
+
 router.get("/", async (req, res) => {
   try {
     const [events] = await pool.execute(
@@ -122,7 +117,6 @@ router.get("/", async (req, res) => {
       success: true,
       events
     });
-
   } catch (error) {
     console.error("Fetch Events Error:", error);
 
@@ -133,7 +127,10 @@ router.get("/", async (req, res) => {
   }
 });
 
+// =====================================
 // GET SINGLE EVENT
+// =====================================
+
 router.get("/:id", async (req, res) => {
   try {
     const id = Number(req.params.id);
@@ -161,7 +158,6 @@ router.get("/:id", async (req, res) => {
       success: true,
       event: events[0]
     });
-
   } catch (error) {
     console.error("Get Event Error:", error);
 
@@ -172,7 +168,10 @@ router.get("/:id", async (req, res) => {
   }
 });
 
+// =====================================
 // CREATE EVENT
+// =====================================
+
 router.post(
   "/",
   protect,
@@ -222,10 +221,13 @@ router.post(
         });
       }
 
-      // Save image path in database
-      const image = req.file
-        ? `/uploads/${req.file.filename}`
-        : "";
+      // Upload image to Cloudinary; save its permanent URL
+      let image = "";
+
+      if (req.file) {
+        const uploadedImage = await uploadToCloudinary(req.file);
+        image = uploadedImage.secure_url;
+      }
 
       const [result] = await pool.execute(
         `INSERT INTO events
@@ -262,23 +264,21 @@ router.post(
         eventId: result.insertId,
         image
       });
-
     } catch (error) {
       console.error("Create Event Error:", error);
 
-      if (req.file) {
-        deleteOldImage(`/uploads/${req.file.filename}`);
-      }
-
       res.status(500).json({
         success: false,
-        message: error.message
+        message: "Unable to create event"
       });
     }
   }
 );
 
+// =====================================
 // UPDATE EVENT
+// =====================================
+
 router.put(
   "/:id",
   protect,
@@ -339,12 +339,11 @@ router.put(
         });
       }
 
-      const oldImage = oldEvents[0].image || "";
-
-      let image = oldImage;
+      let image = oldEvents[0].image || "";
 
       if (req.file) {
-        image = `/uploads/${req.file.filename}`;
+        const uploadedImage = await uploadToCloudinary(req.file);
+        image = uploadedImage.secure_url;
       } else if (removeImage === "true") {
         image = "";
       }
@@ -375,32 +374,26 @@ router.put(
         ]
       );
 
-      // Delete previous image only after successful DB update
-      if (
-        oldImage &&
-        oldImage !== image
-      ) {
-        deleteOldImage(oldImage);
-      }
-
       res.json({
         success: true,
         message: "Event updated successfully",
         image
       });
-
     } catch (error) {
       console.error("Update Event Error:", error);
 
       res.status(500).json({
         success: false,
-        message: error.message
+        message: "Unable to update event"
       });
     }
   }
 );
 
+// =====================================
 // DELETE EVENT
+// =====================================
+
 router.delete("/:id", protect, adminOnly, async (req, res) => {
   let connection;
 
@@ -418,7 +411,7 @@ router.delete("/:id", protect, adminOnly, async (req, res) => {
     await connection.beginTransaction();
 
     const [events] = await connection.execute(
-      "SELECT id, image FROM events WHERE id = ?",
+      "SELECT id FROM events WHERE id = ?",
       [id]
     );
 
@@ -443,13 +436,10 @@ router.delete("/:id", protect, adminOnly, async (req, res) => {
 
     await connection.commit();
 
-    deleteOldImage(events[0].image);
-
     res.json({
       success: true,
       message: "Event deleted successfully"
     });
-
   } catch (error) {
     if (connection) {
       await connection.rollback();
@@ -461,9 +451,10 @@ router.delete("/:id", protect, adminOnly, async (req, res) => {
       success: false,
       message: "Unable to delete event"
     });
-
   } finally {
-    if (connection) connection.release();
+    if (connection) {
+      connection.release();
+    }
   }
 });
 
